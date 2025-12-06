@@ -1,4 +1,4 @@
-(based on https://github.com/LynncX/hybrid-rag-mcp.git) 
+(based on https://github.com/LynncX/hybrid-rag-mcp.git, assisted by claude code) 
 # MCP Hybrid RAG
 
 A privacy-first document search server with hybrid embedding and reranking support, **optimized for embedded development**. Run entirely locally or combine with cloud APIs for enhanced performance.
