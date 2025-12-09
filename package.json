@@ -1,7 +1,7 @@
 {
   "name": "mcp-local-rag",
   "version": "0.3.0",
-  "description": "Hybrid RAG MCP Server - Local + API document search with Windows support",
+  "description": "T5L/C51 Embedded Development RAG MCP Server - Code-aware chunking, symbol recognition, and enhanced context for embedded developers",
   "main": "dist/index.js",
   "bin": {
     "mcp-local-rag": "dist/index.js"
@@ -22,14 +22,23 @@
     "hybrid-rag",
     "windows",
     "qwen",
-    "alibaba-cloud"
+    "alibaba-cloud",
+    "embedded",
+    "t5l",
+    "c51",
+    "embedded-development",
+    "code-aware",
+    "symbol-recognition",
+    "register-definitions",
+    "microcontroller"
   ],
-  "author": "Shinsuke Kagawa",
+  "author": "LynncX <2283618264@qq.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shinpr/mcp-local-rag.git"
+    "url": "git+https://github.com/LynncX/hybrid-rag-mcp.git"
   },
+  "homepage": "https://github.com/LynncX/hybrid-rag-mcp#readme",
   "scripts": {
     "build": "tsc && tsc-alias",
     "start": "node dist/index.js",

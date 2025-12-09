@@ -114,6 +114,58 @@ export class ConfigMigration {
   }
 
   /**
+   * Find the Claude Code project base directory by searching for .claude directory
+   * @param startDir - Directory to start searching from (typically BASE_DIR)
+   * @returns Path to the project base directory containing .claude
+   * @throws Error if .claude directory is not found
+   */
+  private static findProjectBaseDirectory(startDir: string): string {
+    const path = require('node:path')
+    const fs = require('node:fs')
+
+    let currentDir = path.resolve(startDir)
+
+    // Search up the directory tree for .claude directory
+    while (currentDir !== path.dirname(currentDir)) { // Stop at filesystem root
+      const claudeDir = path.join(currentDir, '.claude')
+      if (fs.existsSync(claudeDir) && fs.statSync(claudeDir).isDirectory()) {
+        return currentDir
+      }
+      currentDir = path.dirname(currentDir)
+    }
+
+    // If we reach here, no .claude directory was found
+    throw new Error(
+      `Could not find .claude directory starting from ${startDir}. ` +
+      'Please ensure you are running within a Claude Code project.'
+    )
+  }
+
+  /**
+   * Create a project-specific database path from base directory
+   * @param baseDir - Base directory path (documents directory)
+   * @param _dbPath - Original database path (unused - we place DB under project dir)
+   * @returns Project-specific database path
+   */
+  private static createProjectSpecificDbPath(baseDir: string, _dbPath: string): string {
+    const path = require('node:path')
+
+    try {
+      // Find the true project base by locating the .claude directory
+      const projectBase = this.findProjectBaseDirectory(baseDir)
+      const ragDataDir = path.join(projectBase, '.rag-data') // Create hidden .rag-data directory
+      return path.join(ragDataDir, 'vector_db') // Database path inside project
+    } catch (error) {
+      // Fallback: if we can't find .claude directory, use the documents directory itself
+      console.warn('Warning: Could not find .claude directory, using documents directory for database')
+      const path = require('node:path')
+      const normalizedBaseDir = path.normalize(baseDir)
+      const ragDataDir = path.join(normalizedBaseDir, '.rag-data')
+      return path.join(ragDataDir, 'vector_db')
+    }
+  }
+
+  /**
    * Create configuration from environment variables
    * @returns Hybrid configuration
    */
@@ -124,11 +176,14 @@ export class ConfigMigration {
 
     if (hasLegacyModelName && !hasNewEmbeddingProvider) {
       // Migrate legacy configuration
+      const baseDir = process.env['BASE_DIR'] || process.cwd()
+      const dbPath = process.env['DB_PATH'] || './lancedb/'
+
       const legacyConfig: LegacyRAGServerConfig = {
-        dbPath: process.env['DB_PATH'] || './lancedb/',
+        dbPath: ConfigMigration.createProjectSpecificDbPath(baseDir, dbPath),
         modelName: process.env['MODEL_NAME'] || 'Xenova/all-MiniLM-L6-v2',
         cacheDir: process.env['CACHE_DIR'] || './models/',
-        baseDir: process.env['BASE_DIR'] || process.cwd(),
+        baseDir,
         maxFileSize: Number.parseInt(process.env['MAX_FILE_SIZE'] || '104857600', 10),
         chunkSize: Number.parseInt(process.env['CHUNK_SIZE'] || '512', 10),
         chunkOverlap: Number.parseInt(process.env['CHUNK_OVERLAP'] || '100', 10),
@@ -138,10 +193,12 @@ export class ConfigMigration {
 
     // New hybrid configuration (optimized for T5L/C51 embedded development)
     const defaultProvider = process.env['DASHSCOPE_API_KEY'] ? 'qwen' : 'local'
+    const baseDir = process.env['BASE_DIR'] || process.cwd()
+    const dbPath = process.env['DB_PATH'] || './lancedb/'
 
     return {
-      dbPath: process.env['DB_PATH'] || './lancedb/',
-      baseDir: process.env['BASE_DIR'] || process.cwd(),
+      dbPath: ConfigMigration.createProjectSpecificDbPath(baseDir, dbPath),
+      baseDir,
       maxFileSize: Number.parseInt(process.env['MAX_FILE_SIZE'] || '104857600', 10),
       chunkSize: Number.parseInt(process.env['CHUNK_SIZE'] || '512', 10),
       chunkOverlap: Number.parseInt(process.env['CHUNK_OVERLAP'] || '100', 10),

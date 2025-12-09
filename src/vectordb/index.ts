@@ -283,7 +283,7 @@ export class VectorStore {
         results = await this.table.vectorSearch(queryVector).limit(candidateLimit).toArray()
 
         // Sort by relevance and limit results
-        results = results.sort((a, b) => (a._distance || 0) - (b._distance || 0)).slice(0, limit)
+        results = results.sort((a: any, b: any) => (a._distance || 0) - (b._distance || 0)).slice(0, limit)
       } else {
         // Standard search for smaller datasets
         results = await this.table.vectorSearch(queryVector).limit(limit).toArray()
@@ -295,7 +295,7 @@ export class VectorStore {
       )
 
       // Convert to SearchResult format with minimal object creation
-      return results.map((result) => ({
+      return results.map((result: any) => ({
         filePath: result.filePath as string,
         chunkIndex: result.chunkIndex as number,
         text: result.text as string,

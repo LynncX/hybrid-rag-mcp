@@ -17,6 +17,8 @@ import {
   type LegacyRAGServerConfig,
   type RAGServerConfig,
 } from '../types/config.js'
+import type { UnifiedEmbedderConfig } from '../services/embedder/EmbedderFactory.js'
+import type { UnifiedRerankerConfig } from '../services/reranker/RerankerFactory.js'
 import { type VectorChunk, VectorStore } from '../vectordb/index.js'
 
 /**
@@ -117,30 +119,27 @@ export class RAGServer {
     this.vectorStore = new VectorStore({ dbPath: this.config.dbPath, tableName: 'chunks' })
 
     // Create embedder based on configuration
-    const embedderConfig = {
+    const embedderConfig: UnifiedEmbedderConfig = {
       provider: this.config.embedding.provider,
       modelName: this.config.embedding.modelName,
-      cacheDir: this.config.embedding.cacheDir,
-      batchSize: this.config.embedding.batchSize,
+      cacheDir: this.config.embedding.cacheDir || './models/',
+      batchSize: this.config.embedding.batchSize || 8,
     }
-    if (this.config.embedding.apiKey) (embedderConfig as any).apiKey = this.config.embedding.apiKey
-    if (this.config.embedding.dimension)
-      (embedderConfig as any).dimension = this.config.embedding.dimension
+    if (this.config.embedding.apiKey) embedderConfig.apiKey = this.config.embedding.apiKey
+    if (this.config.embedding.dimension) embedderConfig.dimension = this.config.embedding.dimension
 
     this.embedder = EmbedderFactory.createFromUnified(embedderConfig)
 
     // Create reranker based on configuration
-    const rerankerConfig = {
+    const rerankerConfig: UnifiedRerankerConfig = {
       provider: this.config.reranking.enabled ? this.config.reranking.provider : 'none',
-      cacheDir: this.config.reranking.cacheDir,
-      batchSize: this.config.reranking.batchSize,
-      maxDocuments: this.config.reranking.maxDocuments,
+      cacheDir: this.config.reranking.cacheDir || './models/',
+      batchSize: this.config.reranking.batchSize || 8,
+      maxDocuments: this.config.reranking.maxDocuments || 500,
     }
-    if (this.config.reranking.modelName)
-      (rerankerConfig as any).modelName = this.config.reranking.modelName
-    if (this.config.reranking.apiKey) (rerankerConfig as any).apiKey = this.config.reranking.apiKey
-    if (this.config.reranking.instruct)
-      (rerankerConfig as any).instruct = this.config.reranking.instruct
+    if (this.config.reranking.modelName) rerankerConfig.modelName = this.config.reranking.modelName
+    if (this.config.reranking.apiKey) rerankerConfig.apiKey = this.config.reranking.apiKey
+    if (this.config.reranking.instruct) rerankerConfig.instruct = this.config.reranking.instruct
 
     this.reranker = RerankerFactory.createFromUnified(rerankerConfig)
 
